@@ -11,7 +11,7 @@ class Block:
     switch_id: str | None = None
 
     def __str__(self) -> str :
-        return f"[{self.id}{'*' if self.occupied else ''}]{self.length}m"
+        return f"[{self.id}{'*' if self.occupied else ''}-{self.length}m]"
 
 
 class SwitchDir(Enum):
@@ -69,7 +69,7 @@ class LinkedTrack:
         for block in self.block_dict.values():
             if block.next is not None:
                 self.block_dict[block.next].prev = block.id 
-            #정위는 여기까지 자동으로 되고 반위는 아래에서
+        #반위
         for switch in self.switch_dict.values():
             self.block_dict[switch.reverse_next].prev = switch.block
 
@@ -83,12 +83,28 @@ class LinkedTrack:
             else:
                 return cur_switch.normal_next
 
+    def _render_from(self, block:str, single_line:list=">>") -> list[str]:
+        cur_block = self.block_dict[block]
+        if cur_block.next is None and cur_block.switch_id is None: #None이 없는 - cycle - 추후 검사로 확장
+            return [single_line + str(cur_block)]
+        if cur_block.switch_id is None: 
+            return self._render_from(cur_block.next, single_line + str(cur_block))
+        else: #스위치 포함 블록이라면?
+            cur_switch = self.switch_dict[cur_block.switch_id]
+            if cur_switch.direction is SwitchDir.NORMAL:
+                normal_str = '=N='
+                reverse_str = '-R-'
+            else:
+                normal_str = '-N-'
+                reverse_str = '=R='
+            normal = self._render_from(cur_switch.normal_next, single_line + str(cur_block) + '-' + normal_str)
+            reverse_indent = len(single_line)+len(str(cur_block))-1
+            normal = normal[:1] + [line[:reverse_indent] + "|" + line[reverse_indent+1:] for line in normal[1:]]
+            reverse = self._render_from(cur_switch.reverse_next, ' '*(reverse_indent)+'\\'+reverse_str)       
+            return normal + reverse
+        
     def __str__(self) -> str:
         ret_str = []
         for cur in self.head:
-            single_line = []
-            while cur is not None:
-                single_line.append((str(self.block_dict[cur])))
-                cur=self.next_block(cur)
-            ret_str.append('-'.join(single_line))
+            ret_str.extend(self._render_from(cur))
         return  '\n'.join(ret_str)

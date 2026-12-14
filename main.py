@@ -24,16 +24,16 @@ def update_all_occupancy(line: track.LinkedTrack, train_pos_info_agg: list):
         line.block_dict[bid].occupied=True
 
 if __name__ == "__main__":
-    with open('./data/test_line.yaml', 'r', encoding='utf-8') as f:
+    with open('./data/print_test_line.yaml', 'r', encoding='utf-8') as f:
         data = yaml.safe_load(f)
 
     whole_line = track.LinkedTrack(data)
     print("Line Loaded")
     print(whole_line)
 
-    test_train1 = train.Train('Test1', 'B2', 330, 343)
-    test_train2 = train.Train('Test2', 'B16', 100, 3403)
-    
+    test_train1 = train.Train('T1', 'D3', 50, 200)
+    test_train2 = train.Train('T2', 'M5', 300, 343)
+
     update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1)+train_occpy_block(whole_line, test_train2))
     print("Train Loaded")
 
