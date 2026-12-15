@@ -1,5 +1,5 @@
 import yaml
-from simcore import track, train
+from simcore import track, train, interlock
 
 def train_occpy_block(line: track.LinkedTrack, test_train: train.Train) -> list:
     train_pos_info = []
@@ -24,17 +24,20 @@ def update_all_occupancy(line: track.LinkedTrack, train_pos_info_agg: list):
         line.block_dict[bid].occupied=True
 
 if __name__ == "__main__":
-    with open('./data/print_test_line.yaml', 'r', encoding='utf-8') as f:
+    with open('./data/Interlocking_test.yaml', 'r', encoding='utf-8') as f:
         data = yaml.safe_load(f)
 
     whole_line = track.LinkedTrack(data)
-    print("Line Loaded")
-    print(whole_line)
+    print("Line Loaded - Normal")
+    #print(whole_line)
 
-    test_train1 = train.Train('T1', 'D3', 50, 200)
-    test_train2 = train.Train('T2', 'M5', 300, 343)
+    test_interlock = interlock.Interlocking(data, whole_line)
+    print("Interlocking Loaded - Normal")
 
-    update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1)+train_occpy_block(whole_line, test_train2))
-    print("Train Loaded")
+    test_train1 = train.Train('K101', 'A4', 700, 388)
+
+    update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1))
+
+    print("Train Loaded - Normal")
 
     print(whole_line)

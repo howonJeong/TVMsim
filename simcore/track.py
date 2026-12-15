@@ -73,12 +73,16 @@ class LinkedTrack:
         for switch in self.switch_dict.values():
             self.block_dict[switch.reverse_next].prev = switch.block
 
-    def next_block(self, block_id: str) -> str | None:
-        if self.block_dict[block_id].switch_id is None:
+    def next_block(self, block_id: str, overrides: dict[str, SwitchDir] | None = None) -> str | None:
+        if self.block_dict[block_id].switch_id is None: #일반 블록일 때
             return self.block_dict[block_id].next
-        else:
+        else: #분기기일때
             cur_switch = self.switch_dict[self.block_dict[block_id].switch_id]
-            if cur_switch.direction is SwitchDir.REVERSE:
+            if overrides is not None and self.block_dict[block_id].switch_id in overrides:
+                target_dir = overrides[cur_switch.id]
+            else:
+                target_dir = cur_switch.direction     
+            if target_dir is SwitchDir.REVERSE:
                 return cur_switch.reverse_next
             else:
                 return cur_switch.normal_next

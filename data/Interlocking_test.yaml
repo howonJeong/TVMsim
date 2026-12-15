@@ -1,0 +1,106 @@
+# 연동 테스트용 역 배선
+# 진입 신호 S1 → 1·2·3번선, 2번선 출발 신호 S2 → 유치선, 1번선 출발 신호 S3 → 본선
+# 합류는 아직 지원하지 않으므로 갈라지기만 함
+
+blocks:
+  # 역 접근 구간
+  - id: A1
+    length: 1500
+    next: A2
+  - id: A2
+    length: 1500
+    next: A3
+  - id: A3
+    length: 1200
+    next: A4
+  - id: A4            # 끝에 진입 신호 S1
+    length: 800
+    next: W1T
+
+  # 역 구내
+  - id: W1T           # W1 분기기 구간
+    length: 150
+    next: T1          # W1 정위
+  - id: T1            # 1번선 (통과선), 끝에 출발 신호 S3
+    length: 400
+    next: T1E
+  - id: T1E           # 본선 출발 구간
+    length: 800
+  - id: W2T           # W2 분기기 구간
+    length: 120
+    next: T2          # W2 정위
+  - id: T2            # 2번선, 끝에 출발 신호 S2
+    length: 400
+    next: W3T
+  - id: T3            # 3번선
+    length: 400
+
+  # 유치선
+  - id: W3T           # W3 분기기 구간
+    length: 100
+    next: D1          # W3 정위
+  - id: D1            # 유치선1
+    length: 300
+  - id: D2            # 유치선2
+    length: 300
+
+switches:
+  - id: W1
+    block: W1T
+    normal_next: T1
+    reverse_next: W2T
+  - id: W2
+    block: W2T
+    normal_next: T2
+    reverse_next: T3
+  - id: W3
+    block: W3T
+    normal_next: D1
+    reverse_next: D2
+
+signals:
+  - id: S1            # 진입 신호
+    block: A4
+  - id: S2            # 2번선 출발 신호
+    block: T2
+  - id: S3            # 1번선 출발 신호
+    block: T1
+
+routes:
+  # 진입 신호 S1
+  - id: R1            # 1번선 진입
+    signal: S1
+    switches:
+      W1: NORMAL
+    blocks: [W1T, T1]
+  - id: R2            # 2번선 진입
+    signal: S1
+    switches:
+      W1: REVERSE
+      W2: NORMAL
+    blocks: [W1T, W2T, T2]
+  - id: R3            # 3번선 진입
+    signal: S1
+    switches:
+      W1: REVERSE
+      W2: REVERSE
+    blocks: [W1T, W2T, T3]
+    #blocks: [W1T, W2T, T2] - 테스트용
+     
+  # 2번선 출발 신호 S2
+  - id: R4            # 유치선1 입환
+    signal: S2
+    switches:
+      W3: NORMAL
+    blocks: [W3T, D1]
+  - id: R5            # 유치선2 입환
+    signal: S2
+    switches:
+      W3: REVERSE
+    blocks: [W3T, D2]
+
+  # 1번선 출발 신호 S3
+  - id: R6            # 본선 출발 (분기기 없음)
+    signal: S3
+    switches: {}
+    blocks: [T1E]
