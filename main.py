@@ -1,5 +1,6 @@
 import yaml
-from simcore import track, train, interlock
+import pygame
+from simcore import render, track, train, interlock
 
 def train_occpy_block(line: track.LinkedTrack, test_train: train.Train) -> list:
     train_pos_info = []
@@ -41,3 +42,23 @@ if __name__ == "__main__":
     print("Train Loaded - Normal")
 
     print(whole_line)
+
+    renderer = render.Renderer(whole_line, test_interlock)
+
+    pygame.init()
+    screen = pygame.display.set_mode((1200, 600))
+    pygame.display.set_caption("TVMsim")
+    clock = pygame.time.Clock()
+
+    running = True
+    while running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+        screen.fill((15, 15, 20))
+        renderer.draw(screen)
+        pygame.display.flip()
+        clock.tick(60)
+
+    pygame.quit()
