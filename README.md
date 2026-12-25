@@ -85,8 +85,8 @@ This project was built with AI (Claude Opus 5.5) used as a mentor.
   <br>*Automatic occupancy from train position, including trains spanning two blocks* - 22Nov26 finished
 - [x] **3. 연동 로직 · Interlocking** — 진로 정의, 설정 조건, 쇄정·해정, 겹치는 진로 배제
   <br>*Route definitions, setting conditions, locking/release, conflict exclusion* 
-- [ ] **8. 시각화 기초· Visualization Basics** — pygame 렌더러
-  <br>*pygame renderer*
+- [x] **3.5. 시각화 기초· Visualization Basics** — pygame 렌더러 테스트, 노선 및 연동 로직 시각화
+  <br>*pygame renderer test, tracks & Interlocking Visualization*
 - [ ] **4. TVM 코드 계산 · TVM Speed Codes** — 정지점에서 거꾸로 따라가며 블록별 속도코드 부여
   <br>*Assign per-block speed codes by tracing back from stop points*
 - [ ] **5. 열차 동역학 · Train Dynamics** — 가감속, 코드 추종, 과속 시 자동 제동
@@ -95,8 +95,8 @@ This project was built with AI (Claude Opus 5.5) used as a mentor.
   <br>*Fixed-tick update: position → occupancy → codes → train control*
 - [ ] **7. CTC 계층 · CTC Layer** — 운행계획 기반 자동진로설정, 수동 진로 요청
   <br>*Timetable-based automatic route setting, manual route requests*
-- [ ] **8. 시각화 고급· Visualization Advanced** — pygame 렌더러
-  <br>*pygame renderer*
+- [ ] **8. 시각화 고급· Visualization Advanced** — 열차 동역학 적용 및 최종 UI 시각화
+  <br>*Train Dynamics Visualized, Final UI*
 - [ ] **9. 이상 상황 · Abnormal Scenarios** — 고장 열차, 진로 취소와 접근쇄정, 반대 선로 운행
   <br>*Failed trains, route cancellation with approach locking, wrong-line running*
 ---
