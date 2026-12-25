@@ -50,11 +50,22 @@ if __name__ == "__main__":
     pygame.display.set_caption("TVMsim")
     clock = pygame.time.Clock()
 
+    switch_keys = {
+        pygame.K_1: "W1",
+        pygame.K_2: "W2",
+        pygame.K_3: "W3",
+    }
+
     running = True
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key in switch_keys:
+                    sw = whole_line.switch_dict[switch_keys[event.key]]
+                    sw.direction = track.SwitchDir.REVERSE if sw.direction is track.SwitchDir.NORMAL else track.SwitchDir.NORMAL
+                    print(f"{sw.id} → {sw.direction.name}")
 
         screen.fill((15, 15, 20))
         renderer.draw(screen)
