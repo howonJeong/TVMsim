@@ -87,6 +87,32 @@
 | 열차 · Train | 차상 장치 + 기관사 · Onboard unit + driver | 가감속, 코드 추종, 과속 시 자동 제동 · Acceleration, code following, overspeed braking |
 | 관제 · Control | CTC, 자동진로설정 · CTC, automatic route setting | 운행계획 기반 진로 요청, 수동 진로 변경 · Timetable-based route requests, manual overrides |
  
+
+---
+## 로드맵 · Roadmap
+ 
+- [x] **1. 선로 모델 · Track Model** — YAML 배선 로딩, `Block` dataclass, 콘솔 출력
+  <br>*Load layout from YAML, `Block` dataclass, console output* — 21Nov26 finished
+- [x] **2. 점유 검지 · Occupancy Detection** — 열차 위치에 따른 점유 자동 갱신 (블록 두 개에 걸친 열차 포함)
+  <br>*Automatic occupancy from train position, including trains spanning two blocks* — 22Nov26 finished
+- [x] **3. 연동 로직 · Interlocking** — 진로 정의, 설정 조건, 쇄정·해정, 겹치는 진로 배제
+  <br>*Route definitions, setting conditions, locking/release, conflict exclusion* — 26Dec26 finished
+- [x] **3.5. 시각화 기초 · Visualization Basics** — pygame 렌더러, 배선도·진로·신호·쇄정 시각화, HUD
+  <br>*pygame renderer, track layout, routes, signals, switch locks, HUD* — 26Dec26 finished
+- [ ] **4. TVM 코드 계산 · TVM Speed Codes** — 정지점에서 거꾸로 따라가며 블록별 속도코드 부여
+  <br>*Assign per-block speed codes by tracing back from stop points*
+- [ ] **5. 열차 동역학 · Train Dynamics** — 가감속, 코드 추종, 과속 시 자동 제동
+  <br>*Acceleration/braking, code following, automatic overspeed braking*
+- [ ] **6. 시뮬레이션 루프 · Simulation Loop** — 위치 → 점유 → 코드 → 열차 제어 순서의 고정 틱 갱신
+  <br>*Fixed-tick update: position → occupancy → codes → train control*
+- [ ] **7. CTC 계층 · CTC Layer** — 운행계획 기반 자동진로설정, 수동 진로 요청
+  <br>*Timetable-based automatic route setting, manual route requests*
+- [ ] **8. 시각화 고급 · Visualization Advanced** — 열차 움직임 시각화, 최종 UI
+  <br>*Train movement visualization, final UI*
+- [ ] **9. 이상 상황 · Abnormal Scenarios** — 고장 열차, 진로 취소와 접근쇄정, 반대 선로 운행
+  <br>*Failed trains, route cancellation with approach locking, wrong-line running*
+
+
 ---
 
 ## 현재 상태 · Current Status
@@ -113,30 +139,7 @@ R5가 설정된 상태에서 R4를 요청하면 거부된다. 두 진로는 분�
 > With R5 active, a request for R4 is rejected: both routes pass through switch block W3T and require switch W3 in opposite directions.
 
 ![연동 시연: 진로 설정, 충돌 거부, 취소](docs/images/interlocking.gif)
----
-## 로드맵 · Roadmap
- 
-- [x] **1. 선로 모델 · Track Model** — YAML 배선 로딩, `Block` dataclass, 콘솔 출력
-  <br>*Load layout from YAML, `Block` dataclass, console output* — 21Nov26 finished
-- [x] **2. 점유 검지 · Occupancy Detection** — 열차 위치에 따른 점유 자동 갱신 (블록 두 개에 걸친 열차 포함)
-  <br>*Automatic occupancy from train position, including trains spanning two blocks* — 22Nov26 finished
-- [x] **3. 연동 로직 · Interlocking** — 진로 정의, 설정 조건, 쇄정·해정, 겹치는 진로 배제
-  <br>*Route definitions, setting conditions, locking/release, conflict exclusion* — 26Dec26 finished
-- [x] **3.5. 시각화 기초 · Visualization Basics** — pygame 렌더러, 배선도·진로·신호·쇄정 시각화, HUD
-  <br>*pygame renderer, track layout, routes, signals, switch locks, HUD* — 26Dec26 finished
-- [ ] **4. TVM 코드 계산 · TVM Speed Codes** — 정지점에서 거꾸로 따라가며 블록별 속도코드 부여
-  <br>*Assign per-block speed codes by tracing back from stop points*
-- [ ] **5. 열차 동역학 · Train Dynamics** — 가감속, 코드 추종, 과속 시 자동 제동
-  <br>*Acceleration/braking, code following, automatic overspeed braking*
-- [ ] **6. 시뮬레이션 루프 · Simulation Loop** — 위치 → 점유 → 코드 → 열차 제어 순서의 고정 틱 갱신
-  <br>*Fixed-tick update: position → occupancy → codes → train control*
-- [ ] **7. CTC 계층 · CTC Layer** — 운행계획 기반 자동진로설정, 수동 진로 요청
-  <br>*Timetable-based automatic route setting, manual route requests*
-- [ ] **8. 시각화 고급 · Visualization Advanced** — 열차 움직임 시각화, 최종 UI
-  <br>*Train movement visualization, final UI*
-- [ ] **9. 이상 상황 · Abnormal Scenarios** — 고장 열차, 진로 취소와 접근쇄정, 반대 선로 운행
-  <br>*Failed trains, route cancellation with approach locking, wrong-line running*
- 
+
 ---
  
 ## 프로젝트 구조 · Project Structure
