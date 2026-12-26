@@ -88,7 +88,32 @@
 | 관제 · Control | CTC, 자동진로설정 · CTC, automatic route setting | 운행계획 기반 진로 요청, 수동 진로 변경 · Timetable-based route requests, manual overrides |
  
 ---
- 
+
+## 현재 상태 · Current Status
+
+### 연동로직까지 완성된 상태
+
+초록은 설정된 진로, 노란 사각형은 쇄정된 분기기, 빈 사각형은 풀린 분기기, 원은 신호(초록 진행·빨강 정지).
+
+> Green: active route, yellow square: locked switch, hollow square: free switch, circle: signal (green = proceed, red = stop).
+
+![진로 R2와 R5가 설정된 화면](docs/images/26dec2026_interlocking1.png)
+
+진로 R2(2번선 진입)와 R5(유치선2 입환)가 설정된 상태.
+> Routes R2 (into track 2) and R5 (shunting into siding 2) set.
+
+![R5 취소 후 진로 R2와 R4가 설정된 화면](docs/images/26dec2026_interlocking2.png)
+
+R5를 취소하고 R4(유치선1 입환)를 설정한 상태. W3가 정위로 돌아가 D1 쪽이 열렸다.
+> R5 cancelled and R4 (shunting into siding 1) set. W3 moves back to normal, opening the way to D1.
+
+![R2 취소 후 R5가 설정된 상태에서 R4 요청이 거부된 화면](docs/images/26dec2026_interlocking3.png)
+
+R5가 설정된 상태에서 R4를 요청하면 거부된다. 두 진로는 분기기 구간 W3T를 함께 지나고, 분기기 W3를 서로 반대 방향으로 요구하기 때문이다.
+> With R5 active, a request for R4 is rejected: both routes pass through switch block W3T and require switch W3 in opposite directions.
+
+![연동 시연: 진로 설정, 충돌 거부, 취소](docs/images/interlocking.gif)
+---
 ## 로드맵 · Roadmap
  
 - [x] **1. 선로 모델 · Track Model** — YAML 배선 로딩, `Block` dataclass, 콘솔 출력
