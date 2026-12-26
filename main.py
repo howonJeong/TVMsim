@@ -35,11 +35,9 @@ if __name__ == "__main__":
     test_interlock = interlock.Interlocking(data, whole_line)
     print("Interlocking Loaded - Normal")
 
-    test_train1 = train.Train('K101', 'A4', 700, 388)
-
-    update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1))
-
-    print("Train Loaded - Normal")
+    #test_train1 = train.Train('K101', 'W1T', 120, 388)
+    #update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1))
+    #print("Train Loaded - Normal")
 
     print(whole_line)
 
@@ -50,25 +48,32 @@ if __name__ == "__main__":
     pygame.display.set_caption("TVMsim")
     clock = pygame.time.Clock()
 
-    switch_keys = {
-        pygame.K_1: "W1",
-        pygame.K_2: "W2",
-        pygame.K_3: "W3",
-    }
-
     running = True
+
+    route_keys = {
+        pygame.K_q: "R1",   # S1 → 1번선
+        pygame.K_w: "R2",   # S1 → 2번선
+        pygame.K_e: "R3",   # S1 → 3번선
+        pygame.K_a: "R4",   # S2 → 유치선1
+        pygame.K_s: "R5",   # S2 → 유치선2
+        pygame.K_d: "R6",   # S3 → 본선 출발
+    }
+    last_result = None
+
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
-                if event.key in switch_keys:
-                    sw = whole_line.switch_dict[switch_keys[event.key]]
-                    sw.direction = track.SwitchDir.REVERSE if sw.direction is track.SwitchDir.NORMAL else track.SwitchDir.NORMAL
-                    print(f"{sw.id} → {sw.direction.name}")
-
+                if event.key in route_keys:
+                    route_id = route_keys[event.key]
+                    if event.mod & pygame.KMOD_SHIFT:
+                        last_result =  test_interlock.cancel_route(route_id)   # 취소
+                    else:
+                        last_result = test_interlock.request_route(route_id)   # 요청
+                    print(last_result)
         screen.fill((15, 15, 20))
-        renderer.draw(screen)
+        renderer.draw(screen, last_result)
         pygame.display.flip()
         clock.tick(60)
 
