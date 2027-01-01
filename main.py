@@ -1,6 +1,6 @@
 import yaml
 import pygame
-from simcore import render, track, train, interlock
+from simcore import render, track, train, interlock, tvm
 
 def train_occpy_block(line: track.LinkedTrack, test_train: train.Train) -> list:
     train_pos_info = []
@@ -35,14 +35,15 @@ if __name__ == "__main__":
     test_interlock = interlock.Interlocking(data, whole_line)
     print("Interlocking Loaded - Normal")
 
-    #test_train1 = train.Train('K101', 'W1T', 120, 388)
-    #update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1))
+    test_train1 = train.Train('K101', 'A3', 500, 388)
+    update_all_occupancy(whole_line, train_occpy_block(whole_line, test_train1))
     #print("Train Loaded - Normal")
 
     print(whole_line)
 
     renderer = render.Renderer(whole_line, test_interlock)
-
+    tvm_codes = tvm.TVM(whole_line, test_interlock)
+    
     pygame.init()
     screen = pygame.display.set_mode((1200, 600))
     pygame.display.set_caption("TVMsim")
@@ -58,7 +59,9 @@ if __name__ == "__main__":
         pygame.K_s: "R5",   # S2 → 유치선2
         pygame.K_d: "R6",   # S3 → 본선 출발
     }
+
     last_result = None
+    code_result = None
 
     while running:
         for event in pygame.event.get():
@@ -72,8 +75,9 @@ if __name__ == "__main__":
                     else:
                         last_result = test_interlock.request_route(route_id)   # 요청
                     print(last_result)
+                    code_result = tvm_codes.compute_all()
         screen.fill((15, 15, 20))
-        renderer.draw(screen, last_result)
+        renderer.draw(screen, last_result, code_result)
         pygame.display.flip()
         clock.tick(60)
 

@@ -1,6 +1,7 @@
 import pygame
 from .track import LinkedTrack, SwitchDir
 from .interlock import Interlocking
+from .tvm import TVMCODE, TVM
 
 CELL_W = 80
 ROW_H = 60
@@ -23,6 +24,15 @@ COLOR_SIGNAL_GREEN = (70, 230, 110)
 
 COLOR_HUD_FAIL = (220, 60, 60)
 COLOR_HUD_GOOD = (70, 230, 110)
+
+CODE_COLOR: dict[int, tuple[int, int, int]] = {
+    0:   (235, 70, 70),     # 정지 — 빨강
+    80:  (240, 140, 60),    # 주황
+    170: (235, 200, 70),    # 노랑
+    230: (190, 220, 80),    # 연두
+    270: (120, 210, 100),   # 연한 초록
+    300: (70, 200, 110),    # 초록 (최고속도)
+}
 class Renderer:
     def __init__(self, track: LinkedTrack, interlocking: Interlocking | None = None):
         self.track = track
@@ -32,7 +42,10 @@ class Renderer:
         pygame.font.init()
         self.font = pygame.font.SysFont("menlo", 14)
         self.hudfont = pygame.font.SysFont("applesdgothicneo", 14)
-
+        self.code_labels: dict[int, pygame.Surface] = {
+            code: self.font.render(f"{code:03d}", True, CODE_COLOR[code])
+            for code in TVMCODE.values()
+        }
         next_row = 0
         for head_each in self.track.head:
             next_row += self._layout_from(head_each, 0, next_row) 
@@ -55,12 +68,13 @@ class Renderer:
     def _to_pixel(self, col: int, row: int) -> tuple[int, int]:
         return (MARGIN + CELL_W * col, MARGIN + ROW_H * row)
 
-    def draw(self, screen, last_result):
+    def draw(self, screen, last_result, codes):
         route_blocks = self._active_route_blocks()
         self._draw_blocks(screen, route_blocks)
         self._draw_switches(screen, route_blocks)
         self._draw_signals(screen)
         self._draw_hud(screen, last_result)
+        self._draw_codes(screen, codes)
 
     def _active_route_blocks(self) -> set[str]:
         if self.interlocking is None:
@@ -120,6 +134,14 @@ class Renderer:
                 color = COLOR_SIGNAL_RED
             pygame.draw.circle(screen, color, (x + CELL_W - GAP, y + 12), 5)
 
+    def _draw_codes(self, screen: pygame.Surface, codes: dict[str,int] | None):
+        if codes is None:
+            return
+        for block_id, code in codes.items():
+            x, y = self._to_pixel(*self.layout[block_id])
+            rect = self.code_labels[code].get_rect(center=(x+(CELL_W-GAP)/2, y+14))
+            screen.blit(self.code_labels[code], rect)
+
     def _draw_hud(self, screen: pygame.Surface, last_result: tuple[bool,str] | None):
         texts: list[pygame.Surface] = []
         active_routes_str: str = "Active Routes: "
@@ -133,3 +155,5 @@ class Renderer:
         for i, text in enumerate(texts):
             rect = text.get_rect(bottomleft=(MARGIN, screen.get_height() - MARGIN - i*self.font.get_linesize()))
             screen.blit(text, rect) 
+
+            
